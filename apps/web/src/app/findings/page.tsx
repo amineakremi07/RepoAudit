@@ -2,7 +2,7 @@ import { EmptyState, PageHeader } from "@/components/ui";
 
 /**
  * Findings explorer.
- * Sprint 3 TODO (Lead): consume GET /scans/:id/findings (Finding[] from shared-types);
+ * Sprint 3 TODO (Frontend): consume GET /scans/:id/findings (Finding[] from shared-types);
  * filter by severity / analyzer / category; group by fingerprint; link to file + line.
  */
 export default function FindingsPage() {
