@@ -1,11 +1,13 @@
 {
-  "startDate": null,
+  "_comment": "Seul endroit à modifier : startDate, projectBoardUrl et les handles. Après avoir changé un handle, lancer `node .github/scripts/sync-handles.mjs` pour répercuter dans CODEOWNERS, docs/TEAM.md et README.md.",
+  "startDate": "2026-11-29",
   "sprintLengthWeeks": 3,
   "feedbackLabel": "weekly-feedback",
+  "projectBoardUrl": "",
   "members": {
-    "1": { "handle": "@teammate-backend" },
-    "2": { "handle": "@amineakremi007" },
-    "3": { "handle": "@teammate-supply-chain" },
-    "4": { "handle": "@teammate-ai" }
+    "1": { "role": "Backend & Infrastructure Core", "handle": "@amineakremi07" },
+    "2": { "role": "Frontend & Full-Stack", "handle": "@whiteghost-cmd" },
+    "3": { "role": "Supply Chain & Package Security", "handle": "@imen185" },
+    "4": { "role": "IA & Automatisation", "handle": "@chihebbhy" }
   }
 }
