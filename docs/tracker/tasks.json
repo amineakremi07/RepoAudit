@@ -56,8 +56,8 @@
       "ownedPaths": "services/api/, services/scanner/src/results/",
       "title": "PostgresScanRepository + PostgresResultSink",
       "description": "Implémenter les deux classes pour que GET /scans/:id reflète queued→cloning→scanning→completed/failed",
-      "status": "A faire",
-      "pr": "",
+      "status": "En cours",
+      "pr": "#1",
       "note": "TODO scan-repository.ts:6 et sink.ts:6 ; le worker utilise ConsoleResultSink."
     },
     {
