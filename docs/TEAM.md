@@ -4,10 +4,10 @@ Four roles, each with its own folders so people can work in parallel with few me
 
 | # | Role | GitHub handle |
 |---|---|---|
-| 1 | Backend & Infrastructure Core | `@teammate-backend` *(placeholder)* |
+| 1 | Backend & Infrastructure Core | `@amineakremi07` *(placeholder)* |
 | 2 | Frontend & Full-Stack | `@amineakremi007` |
-| 3 | Supply Chain & Package Security | `@teammate-supply-chain` *(placeholder)* |
-| 4 | AI & Automation | `@teammate-ai` *(placeholder)* |
+| 3 | Supply Chain & Package Security | `@imen185` *(placeholder)* |
+| 4 | AI & Automation | `@chihebbhy` *(placeholder)* |
 
 No member holds a Project Manager title. Sprint tracking is automated (see [`tracker/README.md`](tracker/README.md)). Handles live in [`tracker/config.json`](tracker/config.json); after editing them run `node .github/scripts/sync-handles.mjs`.
 
