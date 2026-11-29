@@ -1,32 +1,37 @@
-# RepoAudit code ownership (4-person team).
+# RepoAudit code ownership (4 roles, no Project Manager title).
 #
 # HOW GITHUB READS THIS FILE
 #   - The LAST matching pattern wins, so broad rules come first and specific ones after.
 #   - When a line lists several owners, ONE approval from any of them satisfies the rule.
 #     "Co-owned" lines therefore request review from everyone listed. Getting approval from
-#     both is a team working agreement (docs/TEAM.md), not something CODEOWNERS enforces.
+#     all of them is a team working agreement (docs/TEAM.md), not something CODEOWNERS enforces.
 #
-# HANDLES: replace the placeholders before pushing to GitHub or enabling branch protection.
-#   @amineakremi007         -> Member 1, Project Manager / Lead Full-Stack (Mohamed Amine Akremi)
-#   @teammate-backend       -> Member 2, Backend & API Engineer             (fill with their GitHub username)
-#   @teammate-supply-chain  -> Member 3, Supply Chain & Package Security    (fill with their GitHub username)
-#   @teammate-ai            -> Member 4, AI & Automation Specialist         (fill with their GitHub username)
+# HANDLES: the source of truth is docs/tracker/config.json ("members"). To change one, edit it there,
+# then run `node .github/scripts/sync-handles.mjs` (updates this file, docs/TEAM.md and README.md).
 # Every handle must have write access to the repo, or GitHub ignores the rule.
+#   M1 Backend & Infrastructure Core   (placeholder until filled in)
+# handle:1=@teammate-backend
+#   M2 Frontend & Full-Stack
+# handle:2=@amineakremi07
+#   M3 Supply Chain & Package Security (placeholder until filled in)
+# handle:3=@teammate-supply-chain
+#   M4 AI & Automation                 (placeholder until filled in)
+# handle:4=@teammate-ai
 
-# --- Default: the Lead reviews anything not matched below ---
-*                                              @amineakremi007
+# --- Default: Member 2 (owns root configs and CI) reviews anything not matched below ---
+*                                              @amineakremi07
 
-# --- Member 1: PM / Lead Full-Stack ---
-/apps/web/                                     @amineakremi007
-/docs/                                         @amineakremi007
-/README.md                                     @amineakremi007
-/package.json                                  @amineakremi007
-/pnpm-workspace.yaml                           @amineakremi007
-/pnpm-lock.yaml                                @amineakremi007
-/tsconfig.base.json                            @amineakremi007
-/.github/                                      @amineakremi007
+# --- Member 2: Frontend & Full-Stack ---
+/apps/web/                                     @amineakremi07
+/docs/                                         @amineakremi07
+/README.md                                     @amineakremi07
+/package.json                                  @amineakremi07
+/pnpm-workspace.yaml                           @amineakremi07
+/pnpm-lock.yaml                                @amineakremi07
+/tsconfig.base.json                            @amineakremi07
+/.github/                                      @amineakremi07
 
-# --- Member 2: Backend & API Engineer ---
+# --- Member 1: Backend & Infrastructure Core ---
 /services/api/                                 @teammate-backend
 /infra/                                        @teammate-backend
 /.env.example                                  @teammate-backend @amineakremi007
@@ -34,18 +39,18 @@
 /services/scanner/                             @teammate-backend
 # Isolation boundary: hardened clone + Docker sandbox runner.
 /services/scanner/src/isolation/               @teammate-backend
-# SAST execution: Semgrep adapter and its severity mapping.
+# SAST execution: Semgrep adapter and its severity mapping (reviewed by Member 3).
 /services/scanner/src/sast/                    @teammate-backend
 /services/scanner/src/sast/severity.ts         @teammate-backend @teammate-supply-chain
 
-# --- Member 3: Supply Chain & Package Security Specialist ---
+# --- Member 3: Supply Chain & Package Security ---
 # Lockfile parsers, OSV.dev client, typosquat detection, severity scoring rules.
 /services/scanner/src/supply-chain/            @teammate-supply-chain
 
-# --- Shared scanner contracts (Analyzer interface, fingerprint, severity aggregation) ---
+# --- Shared scanner contracts (Analyzer interface, fingerprint, severity aggregation): M1 + M3 ---
 /services/scanner/src/core/                    @teammate-backend @teammate-supply-chain
 
-# --- Member 4: AI & Automation Specialist ---
+# --- Member 4: AI & Automation ---
 /services/ai-advisor/                          @teammate-ai
 
 # --- Cross-team contracts (must come after the broad rules above) ---

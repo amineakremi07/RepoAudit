@@ -4,29 +4,32 @@ Four roles, each with its own folders so people can work in parallel with few me
 
 | # | Role | GitHub handle |
 |---|---|---|
-| 1 | Project Manager / Lead Full-Stack | `@amineakremi007` |
-| 2 | Backend & API Engineer | `@teammate-backend` *(placeholder)* |
-| 3 | Supply Chain & Package Security Specialist | `@teammate-supply-chain` *(placeholder)* |
-| 4 | AI & Automation Specialist | `@teammate-ai` *(placeholder)* |
+| 1 | Backend & Infrastructure Core | `@teammate-backend` *(placeholder)* |
+| 2 | Frontend & Full-Stack | `@amineakremi007` |
+| 3 | Supply Chain & Package Security | `@teammate-supply-chain` *(placeholder)* |
+| 4 | AI & Automation | `@teammate-ai` *(placeholder)* |
+
+No member holds a Project Manager title. Sprint tracking is automated (see [`tracker/README.md`](tracker/README.md)). Handles live in [`tracker/config.json`](tracker/config.json); after editing them run `node .github/scripts/sync-handles.mjs`.
 
 ## Roles
 
-### Member 1: Project Manager / Lead Full-Stack (Mohamed Amine Akremi)
-- Sprint tracking, system architecture, cross-service integration and final review.
-- **Code:** `apps/web/` (Next.js 16 dashboard and the repository registration UI), `docs/`, root config (`package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`), `.github/CODEOWNERS`. Co-owns `packages/shared-types/`.
-- **First files to read:** `apps/web/src/lib/api.ts`, `apps/web/src/app/repositories/page.tsx`, `packages/shared-types/src/index.ts`, `docs/ARCHITECTURE.md`.
-
-### Member 2: Backend & API Engineer
+### Member 1: Backend & Infrastructure Core
 - Fastify API, GitHub/GitLab webhooks, Postgres and Redis persistence, auth, scan worker orchestration, isolated SAST execution, repo size enforcement.
 - **Code:**
   - `services/api/` (all of it)
   - `infra/` (Docker Compose, Postgres 17 migrations, Redis 7)
   - in `services/scanner/`: `src/index.ts` (worker entrypoint), `src/pipeline.ts`, `src/config.ts`, `src/results/`, `src/isolation/` (hardened clone and Docker sandbox runner), `src/sast/` (Semgrep runner), and the future `Dockerfile`
+  - Co-owns `services/scanner/src/core/` with Member 3. `src/sast/severity.ts` is owned here and reviewed by Member 3.
 - **First files to read:** `services/api/src/app.ts`, `services/api/src/routes/webhooks.ts`, `services/scanner/src/pipeline.ts`, `services/scanner/src/isolation/workspace.ts`, `services/scanner/src/isolation/sandbox.ts`, `infra/db/migrations/001_init.sql`.
 
-### Member 3: Supply Chain & Package Security Specialist
+### Member 2: Frontend & Full-Stack
+- Next.js dashboard, repository registration UI, architecture docs, root configuration, CODEOWNERS and CI, cross-service integration.
+- **Code:** `apps/web/` (Next.js 16 dashboard), `docs/`, root config (`package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`), `.github/CODEOWNERS` and CI. Co-owns `packages/shared-types/`, and `remediation.ts` with Member 4.
+- **First files to read:** `apps/web/src/lib/api.ts`, `apps/web/src/app/repositories/page.tsx`, `packages/shared-types/src/index.ts`, `docs/ARCHITECTURE.md`.
+
+### Member 3: Supply Chain & Package Security
 - Static lockfile parsers (npm, pip, and more in Sprint 2), OSV.dev / CVE lookups, typosquatting rules, severity scoring rules.
-- **Code:** `services/scanner/src/supply-chain/`:
+- **Code:** co-owns `services/scanner/src/core/` with Member 1, reviews `sast/severity.ts`, and owns `services/scanner/src/supply-chain/`:
   - `manifests.ts`: lockfile parsers
   - `advisory-source.ts`: OSV client
   - `typosquat.ts`
@@ -34,9 +37,9 @@ Four roles, each with its own folders so people can work in parallel with few me
   - `dependency-analyzer.ts`
 - **First files to read:** `services/scanner/src/supply-chain/dependency-analyzer.ts`, `manifests.ts`, `severity.ts`, `services/scanner/src/core/analyzer.ts`.
 
-### Member 4: AI & Automation Specialist
+### Member 4: AI & Automation
 - Prompt engineering with untrusted-repo data framing, LLM provider adapters (mock, Anthropic, OpenAI-compatible), structured output validation, filtering of hallucinated finding IDs, automated patch suggestions.
-- **Code:** `services/ai-advisor/` and the AI schemas in `packages/shared-types/src/remediation.ts` (`PatchSuggestion`, `KeyRisk`, `LlmReportOutput`, `RiskReport`).
+- **Code:** `services/ai-advisor/` and the AI schemas in `packages/shared-types/src/remediation.ts` (`PatchSuggestion`, `KeyRisk`, `LlmReportOutput`, `RiskReport`), co-owned with Member 2.
 - **First files to read:** `services/ai-advisor/src/core/advisor.ts`, `src/prompts/report.ts`, `src/core/redact.ts`, `src/providers/types.ts`.
 
 ## Shared surfaces and their reviewers
@@ -45,16 +48,16 @@ When a CODEOWNERS line lists several owners, GitHub requests a review from all o
 
 | Surface | Reviewers |
 |---|---|
-| `packages/shared-types/` (whole package) | Lead and every domain owner |
-| `packages/shared-types/src/remediation.ts` | AI and Lead |
-| `services/scanner/src/core/` (Analyzer contract, fingerprint, severity aggregation) | Backend and Supply Chain |
+| `packages/shared-types/` (whole package) | Member 2 and every domain owner |
+| `packages/shared-types/src/remediation.ts` | Member 4 and Member 2 |
+| `services/scanner/src/core/` (Analyzer contract, fingerprint, severity aggregation) | Member 1 and Member 3 |
 | `services/scanner/src/sast/severity.ts` | Backend and Supply Chain (keeps one severity scale) |
-| `services/api/src/routes/`, `infra/db/migrations/` | Backend and Lead |
+| `services/api/src/routes/`, `infra/db/migrations/` | Member 1 and Member 2 |
 | `docs/SECURITY.md` | Everyone |
 
 ## Task matrix
 
-| Area | Lead (M1) | Backend & API (M2) | Supply Chain (M3) | AI & Automation (M4) |
+| Area | Frontend (M2) | Backend (M1) | Supply Chain (M3) | AI & Automation (M4) |
 |---|---|---|---|---|
 | Git integration | Repo registration UI, GitHub App vs PAT ADR | Webhooks, PR/MR events, allow-list, read-only token injection in the scanner | Not involved | Not involved |
 | API | Route design review, auth UX | **Owns it**: routes, persistence, queue, auth, migrations | Not involved | Advisor ↔ API contract |

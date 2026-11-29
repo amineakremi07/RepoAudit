@@ -1,8 +1,8 @@
 # Sprint Plan: 3 months, 4 sprints of 3 weeks
 
-Owner: Project Manager / Lead (Mohamed Amine Akremi). Update the status column at each sprint review.
+Tracking: task statuses are updated automatically from merged PRs (see [`tracker/README.md`](tracker/README.md)); review them together at each sprint review.
 
-Roles: **Lead** = M1 Project Manager / Lead Full-Stack · **Backend** = M2 Backend & API Engineer · **Supply Chain** = M3 Supply Chain & Package Security Specialist · **AI** = M4 AI & Automation Specialist. See [`TEAM.md`](TEAM.md).
+Roles: **Backend** = M1 Backend & Infrastructure Core · **Frontend** = M2 Frontend & Full-Stack · **Supply Chain** = M3 Supply Chain & Package Security · **AI** = M4 AI & Automation. See [`TEAM.md`](TEAM.md).
 
 | Sprint | Weeks | Theme | Exit criteria (demo) |
 |---|---|---|---|
@@ -15,11 +15,11 @@ Roles: **Lead** = M1 Project Manager / Lead Full-Stack · **Backend** = M2 Backe
 
 | Task | Owner | Done when |
 |---|---|---|
-| Monorepo skeleton, contracts, architecture docs | Lead | ✅ skeleton in place |
-| 4-person ownership split: CODEOWNERS, scanner `sast/` vs `supply-chain/` | Lead | ✅ done (pending commit) |
-| Sprint board and burndown | Lead | Board shared with the team |
-| Repository registration UI on the dashboard | Lead | Repos can be registered and listed from the DB |
-| Decide GitHub App vs fine-grained PAT (ADR in `docs/adr/`) | Lead | ADR merged |
+| Monorepo skeleton, contracts, architecture docs | Frontend | ✅ skeleton in place |
+| 4-person ownership split: CODEOWNERS, scanner `sast/` vs `supply-chain/` | Frontend | ✅ done (pending commit) |
+| Sprint board and burndown | Frontend | Board shared with the team |
+| Repository registration UI on the dashboard | Frontend | Repos can be registered and listed from the DB |
+| Decide GitHub App vs fine-grained PAT (ADR in `docs/adr/`) | Frontend | ADR merged |
 | Choose a migration tool and adopt `001_init.sql` | Backend | `pnpm db:migrate` works against compose Postgres |
 | `PostgresScanRepository` (API) + `PostgresResultSink` (scanner) | Backend | Status transitions visible via `GET /scans/:id` with `JOB_QUEUE_DRIVER=bullmq` |
 | `repositories` API resource + webhook allow-list | Backend | Unregistered repo webhooks return 202 `ignored` |
@@ -29,7 +29,7 @@ Roles: **Lead** = M1 Project Manager / Lead Full-Stack · **Backend** = M2 Backe
 | Lockfile parser test fixtures (npm v2/v3, `requirements.txt`) | Supply Chain | Parser tests pass, including path-traversal rejection |
 | OSV client contract test (mocked `fetch`) | Supply Chain | Batch chunking and error paths covered |
 | Provider adapter tests with mock LLM; prompt versioning scheme | AI | Malformed output and unknown finding IDs rejected in tests |
-| Test harness (`node:test` or Vitest) + CI typecheck | Lead (CI) + all | CI green on PRs |
+| Test harness (`node:test` or Vitest) + CI typecheck | Frontend (CI) + all | CI green on PRs |
 
 ## Sprint 2: Scanners
 
@@ -44,7 +44,7 @@ Roles: **Lead** = M1 Project Manager / Lead Full-Stack · **Backend** = M2 Backe
 | Outdated-dependency check (registry metadata, read-only) | Supply Chain |
 | Typosquat: popular-package list source and refresh job. Suspicious install-script detection (static `package.json` inspection). | Supply Chain |
 | Contextual severity adjustments (for example, dev-only dependencies) | Supply Chain |
-| Findings UI (start) on the dashboard | Lead |
+| Findings UI (start) on the dashboard | Frontend |
 | Prompt evals on fixture findings (SAST + supply chain) | AI |
 
 ## Sprint 3: Dashboard and AI
@@ -56,16 +56,16 @@ Roles: **Lead** = M1 Project Manager / Lead Full-Stack · **Backend** = M2 Backe
 | Patch generation with code context: only the relevant snippet (redacted), and validate that the diff applies | AI |
 | Extended secret redaction (entropy-based) | AI |
 | Findings dedup across scans (fingerprints) | Backend + Supply Chain |
-| Dashboard: findings filters, report view, diff viewer, accept/reject (records `decided_by`) | Lead |
+| Dashboard: findings filters, report view, diff viewer, accept/reject (records `decided_by`) | Frontend |
 
 ## Sprint 4: Hardening and beta
 
 | Task | Owner |
 |---|---|
-| Auth (dashboard sessions, API keys for CI), rate limits | Backend (API) + Lead (dashboard) |
-| CSP and security headers on the dashboard | Lead |
+| Auth (dashboard sessions, API keys for CI), rate limits | Backend (API) + Frontend (dashboard) |
+| CSP and security headers on the dashboard | Frontend |
 | gVisor or rootless sandbox. Dockerfiles for all services. Compose `full` profile. | Backend |
 | Tests: webhook signature, ref-injection, path-traversal fixtures. Load test with concurrent scans. | Backend |
 | Tests: malicious lockfiles (huge, deeply nested, traversal), typosquat false-positive review | Supply Chain |
 | Tests: prompt-injection fixtures, hallucinated-ID filtering, patch safety | AI |
-| Docs: user guide, runbook, threat model review. Internal club beta and a feedback loop. | Lead (all contribute SECURITY.md entries) |
+| Docs: user guide, runbook, threat model review. Internal club beta and a feedback loop. | Frontend (all contribute SECURITY.md entries) |
