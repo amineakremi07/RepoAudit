@@ -1,0 +1,154 @@
+name: saturday-report
+
+# Rapport hebdomadaire RepoAudit (SecuriNets FST, Pôle R&D) + suivi automatique des tâches.
+#
+#  - Vendredi 17:00 UTC : ouvre l'issue « Retours hebdo » où les 4 membres posent leur avis.
+#  - Samedi 08:00 UTC   : génère le rapport (CSV + Markdown + .docx) et le joint en artifact.
+#  - Push sur main      : recalcule les statuts depuis les PRs fusionnées (ID de tâche cité)
+#                         et ouvre une PR « bot/tracker-sync » si docs/tracker/tasks.json change.
+#                         Rien n'est jamais poussé directement sur main.
+#  - workflow_dispatch  : lancement manuel (sprint / semaine optionnels).
+#
+# Convention : citer l'ID de tâche (ex. S1-M1-02) dans le titre ou la branche de la PR pour la
+# marquer « Fait » à la fusion ; « Refs S1-M1-02 » dans le corps = reste « En cours ».
+# Un label `blocked` sur une PR ouverte passe la tâche à « Bloque ».
+# Voir docs/tracker/README.md.
+
+on:
+  schedule:
+    - cron: "0 17 * * 5"
+    - cron: "0 8 * * 6"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/tracker/tasks.json"
+  workflow_dispatch:
+    inputs:
+      sprint:
+        description: "Sprint actif (1-4), vide = automatique"
+        required: false
+        type: string
+      week:
+        description: "Numéro de semaine du projet, vide = automatique"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: saturday-report-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  feedback-issue:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 17 * * 5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ouvrir l'issue des retours de la semaine
+        run: |
+          WEEK="$(node .github/scripts/saturday-report.mjs --print-week)"
+          gh label create weekly-feedback --color 1B4965 --description "Retours hebdomadaires de l'équipe" --force
+          if gh issue list --label weekly-feedback --state open --search "Semaine ${WEEK} in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "Issue déjà ouverte pour la semaine ${WEEK}"; exit 0
+          fi
+          cat > body.md <<'EOF'
+          Chaque membre répond par **un commentaire** avant samedi matin (moins de 5 minutes), au format :
+
+          ```
+          M1
+          Accompli: PR #.. / fichiers
+          Blocages: aucun, ou dépendance avec un autre pôle
+          Avis: ressenti sur l'avancement
+          ```
+
+          M1 = Backend & Infra · M2 = Frontend & Full-Stack · M3 = Supply Chain · M4 = IA & Automatisation.
+          Le rapport du samedi lit ces commentaires automatiquement.
+          EOF
+          gh issue create --title "Retours hebdo — Semaine ${WEEK}" --label weekly-feedback --body-file body.md
+
+  sync-tracker:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer docx (hors lockfile du monorepo)
+        run: npm install --no-save --no-package-lock --prefix .github/scripts docx@9
+      - name: Recalculer les statuts depuis les PRs
+        env:
+          INPUT_SPRINT: ${{ inputs.sprint }}
+          INPUT_WEEK: ${{ inputs.week }}
+        run: |
+          ARGS=(--persist --out out)
+          [ -n "$INPUT_SPRINT" ] && ARGS+=(--sprint "$INPUT_SPRINT")
+          [ -n "$INPUT_WEEK" ] && ARGS+=(--week "$INPUT_WEEK")
+          node .github/scripts/saturday-report.mjs "${ARGS[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tracker
+          path: out/tracker.csv
+      - name: Ouvrir/mettre à jour la PR de synchronisation du tracker
+        continue-on-error: true
+        run: |
+          if git diff --quiet -- docs/tracker/tasks.json; then
+            echo "Aucun changement de statut."; exit 0
+          fi
+          git config user.name "repoaudit-bot"
+          git config user.email "repoaudit-bot@users.noreply.github.com"
+          git checkout -B bot/tracker-sync
+          git add docs/tracker/tasks.json
+          git commit -m "chore(tracker): synchroniser les statuts des tâches depuis les PRs fusionnées"
+          git push --force origin bot/tracker-sync
+          if [ -z "$(gh pr list --head bot/tracker-sync --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head bot/tracker-sync \
+              --title "chore(tracker): synchroniser les statuts des tâches" \
+              --body "Mise à jour automatique de docs/tracker/tasks.json à partir des PRs fusionnées qui citent un ID de tâche. À relire puis fusionner."
+          fi
+
+  report:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 6')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer docx (hors lockfile du monorepo)
+        run: npm install --no-save --no-package-lock --prefix .github/scripts docx@9
+      - name: Générer le rapport du samedi
+        env:
+          INPUT_SPRINT: ${{ inputs.sprint }}
+          INPUT_WEEK: ${{ inputs.week }}
+        run: |
+          ARGS=(--out out)
+          [ -n "$INPUT_SPRINT" ] && ARGS+=(--sprint "$INPUT_SPRINT")
+          [ -n "$INPUT_WEEK" ] && ARGS+=(--week "$INPUT_WEEK")
+          node .github/scripts/saturday-report.mjs "${ARGS[@]}"
+          cat out/rapport-hebdo.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapport-hebdo
+          path: |
+            out/rapport-hebdo.docx
+            out/rapport-hebdo.md
+            out/tracker.csv
+          retention-days: 90
