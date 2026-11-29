@@ -1,0 +1,11 @@
+{
+  "startDate": null,
+  "sprintLengthWeeks": 3,
+  "feedbackLabel": "weekly-feedback",
+  "members": {
+    "1": { "handle": "@teammate-backend" },
+    "2": { "handle": "@amineakremi007" },
+    "3": { "handle": "@teammate-supply-chain" },
+    "4": { "handle": "@teammate-ai" }
+  }
+}
