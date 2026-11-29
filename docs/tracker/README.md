@@ -1,7 +1,28 @@
 # Suivi des sprints et rapport du samedi
 
 `tasks.json` est la liste des 50 tâches des Sprints 1 à 4 (ID `S<sprint>-M<membre>-<nn>`, ex. `S1-M1-02`).
-`config.json` contient la date de début du projet (`startDate`, à renseigner au format `AAAA-MM-JJ`), la durée d'un sprint et les handles GitHub des 4 membres.
+`config.json` est **le seul fichier à éditer** : date de début (`startDate` = `2026-11-29`, la semaine 1 va du dimanche 29/11 au samedi 05/12/2026, puis +7 jours par semaine ; un sprint = 3 semaines), lien du board GitHub Projects (`projectBoardUrl`, optionnel) et handles GitHub des 4 membres.
+
+## Équipe (4 rôles, aucun titre de chef de projet)
+
+| # | Rôle | Dossiers | Handle (dans `config.json`) |
+|---|---|---|---|
+| M1 | Backend & Infrastructure Core | `services/api/`, `infra/`, `services/scanner/` (orchestration, isolation, SAST) ; co-propriétaire de `core/` et `sast/severity.ts` | `@teammate-backend` |
+| M2 | Frontend & Full-Stack | `apps/web/`, `docs/`, configs racine, `.github/CODEOWNERS` et CI ; co-propriétaire de `packages/shared-types/` et de `remediation.ts` (avec M4) | `@amineakremi007` |
+| M3 | Supply Chain & Package Security | `services/scanner/src/supply-chain/` ; co-propriétaire de `core/`, relit `sast/severity.ts` | `@teammate-supply-chain` |
+| M4 | IA & Automatisation | `services/ai-advisor/` ; co-propriétaire de `shared-types/src/remediation.ts` | `@teammate-ai` |
+
+### Renseigner les vrais handles (30 secondes)
+
+1. Modifier les valeurs `handle` dans `docs/tracker/config.json`.
+2. Lancer `node .github/scripts/sync-handles.mjs` : met à jour `.github/CODEOWNERS`, `docs/TEAM.md` et `README.md`.
+3. Commit + PR. Chaque handle doit avoir l'accès *write* au dépôt, sinon GitHub ignore la règle CODEOWNERS.
+
+Les handles servent aussi à attribuer les commentaires de l'issue hebdo à un membre quand le commentaire ne commence pas par `M1`…`M4`.
+
+### Board GitHub Projects (optionnel)
+
+Créer un Project (*Projects > New project > Board*), puis coller son URL dans `projectBoardUrl` de `config.json`. Activer le workflow intégré « Item closed / Pull request merged → Done » du Project ; le suivi par `tasks.json` fonctionne sans.
 
 ## Convention pour que le statut passe tout seul à « Fait »
 

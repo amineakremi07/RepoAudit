@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 /**
- * Sprint 1 TODO (Lead): back this with a real `repositories` resource (register repo,
+ * Sprint 1 TODO (Frontend): back this with a real `repositories` resource (register repo,
  * install webhook, show default branch). For now it is derived from scan history.
  */
 export default async function RepositoriesPage() {

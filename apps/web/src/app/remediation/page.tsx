@@ -2,7 +2,7 @@ import { EmptyState, PageHeader, Panel } from "@/components/ui";
 
 /**
  * AI remediation review.
- * Sprint 3 TODO (Lead): render RiskReport + PatchSuggestion (unified diff viewer),
+ * Sprint 3 TODO (Frontend): render RiskReport + PatchSuggestion (unified diff viewer),
  * with explicit Accept / Reject actions. Accepting may open a PR - never pushes to a default branch.
  */
 export default function RemediationPage() {

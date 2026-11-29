@@ -17,16 +17,16 @@
 
 | Component | Tech | Responsibility | Owner |
 |---|---|---|---|
-| `apps/web` | Next.js 16 (App Router, Server Components), React 19, Tailwind 4 | Dashboard: overview, repository registration, findings, AI remediation review | M1 Lead |
-| `services/api` | Fastify 5, zod, BullMQ producer | Webhook ingestion + verification, scan job CRUD, enqueueing, auth | M2 Backend |
-| `services/scanner` (`index.ts`, `pipeline.ts`, `isolation/`, `results/`) | Node worker, BullMQ consumer, Docker sandbox | Job consumption, ephemeral workspace, sandbox runner, result reporting | M2 Backend |
-| `services/scanner/src/sast/` | Semgrep in the Docker sandbox | SAST analyzer and Semgrep severity mapping | M2 Backend |
+| `apps/web` | Next.js 16 (App Router, Server Components), React 19, Tailwind 4 | Dashboard: overview, repository registration, findings, AI remediation review | M2 Frontend |
+| `services/api` | Fastify 5, zod, BullMQ producer | Webhook ingestion + verification, scan job CRUD, enqueueing, auth | M1 Backend |
+| `services/scanner` (`index.ts`, `pipeline.ts`, `isolation/`, `results/`) | Node worker, BullMQ consumer, Docker sandbox | Job consumption, ephemeral workspace, sandbox runner, result reporting | M1 Backend |
+| `services/scanner/src/sast/` | Semgrep in the Docker sandbox | SAST analyzer and Semgrep severity mapping | M1 Backend |
 | `services/scanner/src/supply-chain/` | Static parsers, OSV.dev client | Lockfile parsing, advisory lookup, typosquat detection, severity scoring rules | M3 Supply Chain |
-| `services/scanner/src/core/` | TypeScript interfaces | `Analyzer` contract, fingerprinting, severity aggregation | M2 + M3 |
+| `services/scanner/src/core/` | TypeScript interfaces | `Analyzer` contract, fingerprinting, severity aggregation | M1 + M3 |
 | `services/ai-advisor` | Fastify, pluggable LLM providers (mock, Anthropic, OpenAI-compatible) | Risk report synthesis, patch proposals, output validation, finding-ID grounding | M4 AI |
-| `packages/shared-types` | zod | Contracts: `Repository`, `ScanJob`, `Finding`, `Severity`, `RiskReport`, `PatchSuggestion` | M1 + domain owners (AI schemas in `remediation.ts`: M4) |
-| Postgres | 17 | Repositories, scans, findings, reports, patch decisions | M2 Backend |
-| Redis | 7 | Job queue (BullMQ) | M2 Backend |
+| `packages/shared-types` | zod | Contracts: `Repository`, `ScanJob`, `Finding`, `Severity`, `RiskReport`, `PatchSuggestion` | M2 + domain owners (AI schemas in `remediation.ts`: M4) |
+| Postgres | 17 | Repositories, scans, findings, reports, patch decisions | M1 Backend |
+| Redis | 7 | Job queue (BullMQ) | M1 Backend |
 
 ## 3. End-to-end data flow
 
@@ -123,7 +123,7 @@ sequenceDiagram
 |---|---|
 | **TypeScript everywhere, zod as the contract** | One language for a 4-person team. Runtime validation at every trust boundary (HTTP, queue, LLM output) from the same schemas as the types. |
 | **shared-types consumed from source** (`workspace:*`, Next `transpilePackages`) | No build step or publish loop during the 3-month project. Imports inside the package have no file extensions so Turbopack resolves them. |
-| **Scanner split by domain** (`sast/`, `supply-chain/`, shared `core/`) | Backend (M2) and Supply Chain (M3) work in parallel with few merge conflicts. Each domain owns its own severity mapping. `core/` holds only the shared contract. |
+| **Scanner split by domain** (`sast/`, `supply-chain/`, shared `core/`) | Backend (M1) and Supply Chain (M3) work in parallel with few merge conflicts. Each domain owns its own severity mapping. `core/` holds only the shared contract. |
 | **Ports & adapters** (`ScanRepository`, `JobQueue`, `SandboxRunner`, `Analyzer`, `AdvisorySource`, `LLMProvider`, `ResultSink`) | Each external dependency is swappable and testable. In-memory or mock adapters keep local dev offline. |
 | **Queue between API and scanner** | Scans are slow and risky. The API stays responsive, and workers scale and crash independently. `jobId = scanId` makes webhook redeliveries idempotent. |
 | **Analyzers in Docker with `--network none`** | Analysis needs no network, so data exfiltration and SSRF are cut off by construction. Rule packs are vendored. |
