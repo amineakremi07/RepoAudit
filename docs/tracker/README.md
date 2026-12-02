@@ -7,16 +7,17 @@
 
 | # | Rôle | Dossiers | Handle (dans `config.json`) |
 |---|---|---|---|
-| M1 | Backend & Infrastructure Core | `services/api/`, `infra/`, `services/scanner/` (orchestration, isolation, SAST) ; co-propriétaire de `core/` et `sast/severity.ts` | `@teammate-backend` |
-| M2 | Frontend & Full-Stack | `apps/web/`, `docs/`, configs racine, `.github/CODEOWNERS` et CI ; co-propriétaire de `packages/shared-types/` et de `remediation.ts` (avec M4) | `@amineakremi007` |
-| M3 | Supply Chain & Package Security | `services/scanner/src/supply-chain/` ; co-propriétaire de `core/`, relit `sast/severity.ts` | `@teammate-supply-chain` |
-| M4 | IA & Automatisation | `services/ai-advisor/` ; co-propriétaire de `shared-types/src/remediation.ts` | `@teammate-ai` |
+| M1 | Backend & Core Infrastructure | `services/api/`, `infra/`, `services/scanner/` (orchestration, isolation, SAST) ; co-propriétaire de `core/` (avec M3), propriétaire de `sast/severity.ts` (relu par M3) | `@amineakremi07` |
+| M2 | Frontend & Full-Stack | `apps/web/`, `docs/`, configs racine, `.github/CODEOWNERS` et CI ; co-propriétaire de `packages/shared-types/` et de `remediation.ts` (avec M4) | `@whiteghost-cmd` |
+| M3 | Supply Chain & Package Security | `services/scanner/src/supply-chain/` ; co-propriétaire de `core/`, relit `sast/severity.ts` | `@imen185` |
+| M4 | AI & Automation | `services/ai-advisor/` et `packages/shared-types/src/remediation.ts` (co-propriété avec M2) | `@chihebbhy` |
 
 ### Renseigner les vrais handles (30 secondes)
 
 1. Modifier les valeurs `handle` dans `docs/tracker/config.json`.
 2. Lancer `node .github/scripts/sync-handles.mjs` : met à jour `.github/CODEOWNERS`, `docs/TEAM.md` et `README.md`.
-3. Commit + PR. Chaque handle doit avoir l'accès *write* au dépôt, sinon GitHub ignore la règle CODEOWNERS.
+3. Mettre à jour la colonne *Handle* du tableau ci-dessus (le script ne couvre pas ce fichier).
+4. Commit + PR. Chaque handle doit avoir l'accès *write* au dépôt, sinon GitHub ignore la règle CODEOWNERS.
 
 Les handles servent aussi à attribuer les commentaires de l'issue hebdo à un membre quand le commentaire ne commence pas par `M1`…`M4`.
 

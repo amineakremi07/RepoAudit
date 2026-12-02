@@ -2,7 +2,7 @@
 
 Tracking: task statuses are updated automatically from merged PRs (see [`tracker/README.md`](tracker/README.md)); review them together at each sprint review.
 
-Roles: **Backend** = M1 Backend & Infrastructure Core · **Frontend** = M2 Frontend & Full-Stack · **Supply Chain** = M3 Supply Chain & Package Security · **AI** = M4 AI & Automation. See [`TEAM.md`](TEAM.md).
+Roles: **Backend** = M1 Backend & Core Infrastructure · **Frontend** = M2 Frontend & Full-Stack · **Supply Chain** = M3 Supply Chain & Package Security · **AI** = M4 AI & Automation. See [`TEAM.md`](TEAM.md).
 
 | Sprint | Weeks | Theme | Exit criteria (demo) |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Roles: **Backend** = M1 Backend & Infrastructure Core · **Frontend** = M2 Front
 | Task | Owner | Done when |
 |---|---|---|
 | Monorepo skeleton, contracts, architecture docs | Frontend | ✅ skeleton in place |
-| 4-person ownership split: CODEOWNERS, scanner `sast/` vs `supply-chain/` | Frontend | ✅ done (pending commit) |
+| 4-person ownership split: CODEOWNERS, scanner `sast/` vs `supply-chain/` | Frontend | ✅ done |
 | Sprint board and burndown | Frontend | Board shared with the team |
 | Repository registration UI on the dashboard | Frontend | Repos can be registered and listed from the DB |
 | Decide GitHub App vs fine-grained PAT (ADR in `docs/adr/`) | Frontend | ADR merged |

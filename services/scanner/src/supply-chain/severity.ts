@@ -1,7 +1,7 @@
 import type { Severity } from "@repoaudit/shared-types";
 
 /**
- * Supply-chain severity scoring rules (owner: Supply Chain & Package Security Specialist).
+ * Supply-chain severity scoring rules (owner: Supply Chain & Package Security).
  * Maps advisory data onto the RepoAudit scale so the dashboard and AI advisor see one
  * consistent model.
  */

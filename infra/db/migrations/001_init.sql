@@ -1,5 +1,5 @@
 -- RepoAudit initial schema (Sprint 1 draft).
--- Mirrors packages/shared-types. Owner: Backend & API Engineer; schema changes mirrored in shared-types need Lead review.
+-- Mirrors packages/shared-types. Owner: Backend & Core Infrastructure; schema changes mirrored in shared-types are reviewed by Frontend & Full-Stack and the affected domain owner.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

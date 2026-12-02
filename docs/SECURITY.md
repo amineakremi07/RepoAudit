@@ -4,7 +4,7 @@ RepoAudit ingests **untrusted repositories** by design. Assume every repository,
 
 ## Threats and controls
 
-Each threat entry is maintained by the owner of the code in its **Where** column (see [`TEAM.md`](TEAM.md)). Changes to this file are reviewed by all four roles.
+Each threat entry is maintained by the owner of the code in its **Where** column (see [`TEAM.md`](TEAM.md)). Changes to this file are reviewed by all four roles (M1 Backend & Core Infrastructure, M2 Frontend & Full-Stack, M3 Supply Chain & Package Security, M4 AI & Automation).
 
 | # | Threat | Control | Where |
 |---|---|---|---|
@@ -33,4 +33,4 @@ Each threat entry is maintained by the owner of the code in its **Where** column
 
 ## Reporting
 
-Report suspected vulnerabilities in RepoAudit privately to the project lead. Do not open public issues for them.
+Report suspected vulnerabilities in RepoAudit privately through GitHub private vulnerability reporting (*Security > Report a vulnerability*), or directly to the owner of the affected area listed in [`TEAM.md`](TEAM.md). Do not open public issues for them.
