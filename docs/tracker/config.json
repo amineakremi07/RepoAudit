@@ -5,9 +5,9 @@
   "feedbackLabel": "weekly-feedback",
   "projectBoardUrl": "",
   "members": {
-    "1": { "role": "Backend & Infrastructure Core", "handle": "@amineakremi07" },
+    "1": { "role": "Backend & Core Infrastructure", "handle": "@amineakremi07" },
     "2": { "role": "Frontend & Full-Stack", "handle": "@whiteghost-cmd" },
     "3": { "role": "Supply Chain & Package Security", "handle": "@imen185" },
-    "4": { "role": "IA & Automatisation", "handle": "@chihebbhy" }
+    "4": { "role": "AI & Automation", "handle": "@chihebbhy" }
   }
 }

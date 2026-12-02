@@ -19,12 +19,12 @@
 |---|---|---|---|
 | `apps/web` | Next.js 16 (App Router, Server Components), React 19, Tailwind 4 | Dashboard: overview, repository registration, findings, AI remediation review | M2 Frontend |
 | `services/api` | Fastify 5, zod, BullMQ producer | Webhook ingestion + verification, scan job CRUD, enqueueing, auth | M1 Backend |
-| `services/scanner` (`index.ts`, `pipeline.ts`, `isolation/`, `results/`) | Node worker, BullMQ consumer, Docker sandbox | Job consumption, ephemeral workspace, sandbox runner, result reporting | M1 Backend |
-| `services/scanner/src/sast/` | Semgrep in the Docker sandbox | SAST analyzer and Semgrep severity mapping | M1 Backend |
+| `services/scanner` (`index.ts`, `pipeline.ts`, `config.ts`, `isolation/`, `results/`, future `Dockerfile`) | Node worker, BullMQ consumer, Docker sandbox | Job consumption, ephemeral workspace, sandbox runner, result reporting | M1 Backend |
+| `services/scanner/src/sast/` | Semgrep in the Docker sandbox | SAST analyzer and Semgrep severity mapping | M1 Backend (M3 reviews `sast/severity.ts`) |
 | `services/scanner/src/supply-chain/` | Static parsers, OSV.dev client | Lockfile parsing, advisory lookup, typosquat detection, severity scoring rules | M3 Supply Chain |
-| `services/scanner/src/core/` | TypeScript interfaces | `Analyzer` contract, fingerprinting, severity aggregation | M1 + M3 |
+| `services/scanner/src/core/` | TypeScript interfaces | `Analyzer` contract, fingerprinting, severity aggregation | M1 Backend + M3 Supply Chain |
 | `services/ai-advisor` | Fastify, pluggable LLM providers (mock, Anthropic, OpenAI-compatible) | Risk report synthesis, patch proposals, output validation, finding-ID grounding | M4 AI |
-| `packages/shared-types` | zod | Contracts: `Repository`, `ScanJob`, `Finding`, `Severity`, `RiskReport`, `PatchSuggestion` | M2 + domain owners (AI schemas in `remediation.ts`: M4) |
+| `packages/shared-types` | zod | Contracts: `Repository`, `ScanJob`, `Finding`, `Severity`, `RiskReport`, `PatchSuggestion` | M2 Frontend + domain owners (`remediation.ts`: M4 AI + M2) |
 | Postgres | 17 | Repositories, scans, findings, reports, patch decisions | M1 Backend |
 | Redis | 7 | Job queue (BullMQ) | M1 Backend |
 

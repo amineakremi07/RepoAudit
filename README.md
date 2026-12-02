@@ -32,13 +32,14 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the Mermaid diagrams and 
 apps/web/                         Next.js 16 + React 19 + Tailwind 4 dashboard           (M2 Frontend)
 services/api/                     Fastify API: health, scans, GitHub/GitLab webhooks     (M1 Backend)
 services/scanner/                 BullMQ worker                                          (M1 Backend, except below)
-  src/index.ts, pipeline.ts       worker entrypoint + scan orchestration                 (M1 Backend)
+  src/index.ts, pipeline.ts,      worker entrypoint, scan orchestration, worker config   (M1 Backend)
+  src/config.ts, src/results/     result sink (Postgres in Sprint 1)                     (M1 Backend)
   src/isolation/                  hardened clone + Docker sandbox runner                 (M1 Backend)
   src/sast/                       Semgrep runner + SAST severity mapping                 (M1 Backend)
   src/supply-chain/               lockfile parsers, OSV, typosquat, severity scoring     (M3 Supply Chain)
   src/core/                       shared Analyzer contract, fingerprint, aggregation     (M1 + M3)
 services/ai-advisor/              LLM providers, prompts, report validation, patches     (M4 AI)
-packages/shared-types/            zod schemas = the contract between all services        (M2 + all; AI schemas: M4 + M2)
+packages/shared-types/            zod schemas = the contract between all services        (M2 + all; remediation.ts: M4 + M2)
 infra/                            docker-compose (Postgres 17, Redis 7), SQL migrations  (M1 Backend)
 docs/                             Architecture, security model, sprint plan, team guide  (M2 Frontend)
 .github/CODEOWNERS                Requests reviews from the owners above                 (M2 Frontend)
@@ -82,12 +83,12 @@ curl localhost:4000/scans/<id>
 
 | Role | Owns | Start here | Sprint 1 deliverables |
 |---|---|---|---|
-| **M1: Backend & Infrastructure Core** (`@amineakremi07`) | `services/api/`, `infra/`, scanner orchestration (`index.ts`, `pipeline.ts`, `isolation/`, `results/`, `sast/`, `Dockerfile`). Co-owns `services/scanner/src/core/` and `sast/severity.ts` with M3 | `services/api/src/routes/webhooks.ts`, `services/scanner/src/pipeline.ts`, `src/isolation/*`, `infra/db/migrations/001_init.sql` | Migrations; `PostgresScanRepository` + `PostgresResultSink`; repositories API + webhook allow-list; PR/MR events; read-only token injection; repo size limit |
-| **M2: Frontend & Full-Stack** (`@amineakremi007`) | `apps/web/`, `docs/`, root config, `.github/CODEOWNERS` and CI. Co-owns `packages/shared-types/` and, with M4, `remediation.ts` | `apps/web/src/lib/api.ts`, `apps/web/src/app/repositories/page.tsx`, `docs/ARCHITECTURE.md` | Repository registration UI; GitHub App vs PAT ADR; CI typecheck; tracker config |
-| **M3: Supply Chain & Package Security** (`@imen185`) | `services/scanner/src/supply-chain/` (lockfile parsers, OSV client, typosquat, severity scoring) | `src/supply-chain/dependency-analyzer.ts`, `manifests.ts`, `severity.ts` | Parser fixtures and tests; OSV client contract tests |
-| **M4: AI & Automation** (`@chihebbhy`) | `services/ai-advisor/`, AI schemas in `packages/shared-types/src/remediation.ts` | `services/ai-advisor/src/core/advisor.ts`, `src/prompts/report.ts`, `src/core/redact.ts` | Provider adapter tests with mock LLM; output-validation and grounding tests; prompt versioning |
+| **M1: Backend & Core Infrastructure** (`@amineakremi07`) | `services/api/`, `infra/`, scanner orchestration (`index.ts`, `pipeline.ts`, `config.ts`, `isolation/`, `results/`, `sast/`, future `Dockerfile`). Co-owns `services/scanner/src/core/` with M3; owns `sast/severity.ts` (reviewed by M3) | `services/api/src/routes/webhooks.ts`, `services/scanner/src/pipeline.ts`, `src/isolation/*`, `infra/db/migrations/001_init.sql` | Migrations; `PostgresScanRepository` + `PostgresResultSink`; repositories API + webhook allow-list; PR/MR events; read-only token injection; repo size limit |
+| **M2: Frontend & Full-Stack** (`@whiteghost-cmd`) | `apps/web/`, `docs/`, root config, `.github/CODEOWNERS` and CI. Co-owns `packages/shared-types/` and, with M4, `remediation.ts` | `apps/web/src/lib/api.ts`, `apps/web/src/app/repositories/page.tsx`, `docs/ARCHITECTURE.md` | Repository registration UI; GitHub App vs PAT ADR; CI typecheck; tracker config |
+| **M3: Supply Chain & Package Security** (`@imen185`) | `services/scanner/src/supply-chain/` (lockfile parsers, OSV client, typosquat, severity scoring). Co-owns `services/scanner/src/core/` with M1; reviews `sast/severity.ts` | `src/supply-chain/dependency-analyzer.ts`, `manifests.ts`, `severity.ts` | Parser fixtures and tests; OSV client contract tests |
+| **M4: AI & Automation** (`@chihebbhy`) | `services/ai-advisor/` and `packages/shared-types/src/remediation.ts` (co-owned with M2) | `services/ai-advisor/src/core/advisor.ts`, `src/prompts/report.ts`, `src/core/redact.ts` | Provider adapter tests with mock LLM; output-validation and grounding tests; prompt versioning |
 
-| Sprint | M1 Backend & Infra | M2 Frontend & Full-Stack | M3 Supply Chain | M4 AI & Automation |
+| Sprint | M1 Backend & Core Infrastructure | M2 Frontend & Full-Stack | M3 Supply Chain | M4 AI & Automation |
 |---|---|---|---|---|
 | **S2** | Vendored Semgrep rules, image digest, scanner `Dockerfile`, findings endpoint | Findings UI (start) | OSV enrichment (CVSS, fixed versions), more lockfiles, typosquat list, outdated check, severity adjustments | Prompt evals on fixture findings |
 | **S3** | Advisor trigger after scan, persistence, cross-scan dedup | Findings filters, report view, diff viewer, accept/reject | Cross-scan dedup (fingerprints) | Real provider, structured outputs, patch generation with redacted context |

@@ -1,8 +1,8 @@
 import type { Severity } from "@repoaudit/shared-types";
 
 /**
- * SAST severity mapping (owner: Backend & API Engineer; supply-chain specialist reviews
- * so the RepoAudit scale stays consistent across analyzers).
+ * SAST severity mapping (owner: Backend & Core Infrastructure; reviewed by Supply Chain &
+ * Package Security so the RepoAudit scale stays consistent across analyzers).
  */
 
 /** Semgrep emits ERROR / WARNING / INFO. */

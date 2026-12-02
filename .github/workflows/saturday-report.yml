@@ -72,7 +72,7 @@ jobs:
           Avis: ressenti sur l'avancement
           ```
 
-          M1 = Backend & Infra · M2 = Frontend & Full-Stack · M3 = Supply Chain · M4 = IA & Automatisation.
+          M1 = Backend & Core Infrastructure · M2 = Frontend & Full-Stack · M3 = Supply Chain · M4 = AI & Automation.
           Le rapport du samedi lit ces commentaires automatiquement.
           EOF
           gh issue create --title "Retours hebdo — Semaine ${WEEK}" --label weekly-feedback --body-file body.md

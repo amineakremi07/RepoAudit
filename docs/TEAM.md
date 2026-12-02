@@ -4,16 +4,16 @@ Four roles, each with its own folders so people can work in parallel with few me
 
 | # | Role | GitHub handle |
 |---|---|---|
-| 1 | Backend & Infrastructure Core | `@amineakremi07` *(placeholder)* |
-| 2 | Frontend & Full-Stack | `@amineakremi007` |
-| 3 | Supply Chain & Package Security | `@imen185` *(placeholder)* |
-| 4 | AI & Automation | `@chihebbhy` *(placeholder)* |
+| 1 | Backend & Core Infrastructure | `@amineakremi07` *(placeholder)* |
+| 2 | Frontend & Full-Stack | `@whiteghost-cmd` |
+| 3 | Supply Chain & Package Security | `@imen185` |
+| 4 | AI & Automation | `@chihebbhy` |
 
 No member holds a Project Manager title. Sprint tracking is automated (see [`tracker/README.md`](tracker/README.md)). Handles live in [`tracker/config.json`](tracker/config.json); after editing them run `node .github/scripts/sync-handles.mjs`.
 
 ## Roles
 
-### Member 1: Backend & Infrastructure Core
+### Member 1: Backend & Core Infrastructure
 - Fastify API, GitHub/GitLab webhooks, Postgres and Redis persistence, auth, scan worker orchestration, isolated SAST execution, repo size enforcement.
 - **Code:**
   - `services/api/` (all of it)
@@ -48,12 +48,14 @@ When a CODEOWNERS line lists several owners, GitHub requests a review from all o
 
 | Surface | Reviewers |
 |---|---|
-| `packages/shared-types/` (whole package) | Member 2 and every domain owner |
-| `packages/shared-types/src/remediation.ts` | Member 4 and Member 2 |
-| `services/scanner/src/core/` (Analyzer contract, fingerprint, severity aggregation) | Member 1 and Member 3 |
-| `services/scanner/src/sast/severity.ts` | Backend and Supply Chain (keeps one severity scale) |
-| `services/api/src/routes/`, `infra/db/migrations/` | Member 1 and Member 2 |
-| `docs/SECURITY.md` | Everyone |
+| `packages/shared-types/` (whole package) | M2 Frontend & Full-Stack and every domain owner (M1, M3, M4) |
+| `packages/shared-types/src/remediation.ts` | M4 AI & Automation (owner) and M2 Frontend & Full-Stack |
+| `services/scanner/src/core/` (Analyzer contract, fingerprint, severity aggregation) | M1 Backend & Core Infrastructure and M3 Supply Chain & Package Security |
+| `services/scanner/src/sast/severity.ts` | M1 Backend & Core Infrastructure (owner), reviewed by M3 Supply Chain & Package Security (keeps one severity scale) |
+| `services/api/src/routes/`, `infra/db/migrations/` | M1 Backend & Core Infrastructure and M2 Frontend & Full-Stack |
+| `.env.example` | M1 Backend & Core Infrastructure and M2 Frontend & Full-Stack |
+| `docs/ARCHITECTURE.md` | M2 Frontend & Full-Stack and M1 Backend & Core Infrastructure |
+| `docs/SECURITY.md` | All four roles |
 
 ## Task matrix
 

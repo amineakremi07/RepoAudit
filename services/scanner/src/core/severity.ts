@@ -1,7 +1,8 @@
 import type { Finding, SeverityCounts } from "@repoaudit/shared-types";
 
 /**
- * Pipeline-level severity aggregation (owner: Backend & API Engineer).
+ * Pipeline-level severity aggregation (co-owned: Backend & Core Infrastructure +
+ * Supply Chain & Package Security).
  * Tool-specific scoring lives with each analyzer domain:
  *   - SAST:         ../sast/severity.ts
  *   - Supply chain: ../supply-chain/severity.ts

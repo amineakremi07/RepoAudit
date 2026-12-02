@@ -9,13 +9,13 @@
 # HANDLES: the source of truth is docs/tracker/config.json ("members"). To change one, edit it there,
 # then run `node .github/scripts/sync-handles.mjs` (updates this file, docs/TEAM.md and README.md).
 # Every handle must have write access to the repo, or GitHub ignores the rule.
-#   M1 Backend & Infrastructure Core   (placeholder until filled in)
+#   M1 Backend & Core Infrastructure   (placeholder until filled in)
 # handle:1=@amineakremi07
 #   M2 Frontend & Full-Stack
 # handle:2=@whiteghost-cmd
-#   M3 Supply Chain & Package Security (placeholder until filled in)
+#   M3 Supply Chain & Package Security
 # handle:3=@imen185
-#   M4 AI & Automation                 (placeholder until filled in)
+#   M4 AI & Automation
 # handle:4=@chihebbhy
 
 # --- Default: Member 2 (owns root configs and CI) reviews anything not matched below ---
@@ -31,11 +31,12 @@
 /tsconfig.base.json                            @whiteghost-cmd
 /.github/                                      @whiteghost-cmd
 
-# --- Member 1: Backend & Infrastructure Core ---
+# --- Member 1: Backend & Core Infrastructure ---
+# .env.example is shared with Member 2 (root config).
 /services/api/                                 @amineakremi07
 /infra/                                        @amineakremi07
-/.env.example                                  @amineakremi07 @amineakremi007
-# Scanner worker orchestration: entrypoint, pipeline, config, result sink, Dockerfile.
+/.env.example                                  @amineakremi07 @whiteghost-cmd
+# Scanner worker orchestration: index.ts, pipeline.ts, config.ts, results/, future Dockerfile.
 /services/scanner/                             @amineakremi07
 # Isolation boundary: hardened clone + Docker sandbox runner.
 /services/scanner/src/isolation/               @amineakremi07
@@ -54,10 +55,12 @@
 /services/ai-advisor/                          @chihebbhy
 
 # --- Cross-team contracts (must come after the broad rules above) ---
-/packages/shared-types/                        @amineakremi007 @amineakremi07 @imen185 @chihebbhy
-/packages/shared-types/src/remediation.ts      @chihebbhy @amineakremi007
-/services/api/src/routes/                      @amineakremi07 @amineakremi007
-/infra/db/migrations/                          @amineakremi07 @amineakremi007
-/docs/SECURITY.md                              @amineakremi007 @amineakremi07 @imen185 @chihebbhy
-/docs/ARCHITECTURE.md                          @amineakremi007 @amineakremi07
-/.github/CODEOWNERS                            @amineakremi007
+# shared-types: M2 + every domain owner · remediation.ts: M4 + M2 · API routes and migrations: M1 + M2
+# SECURITY.md: all four roles · ARCHITECTURE.md: M2 + M1 · CODEOWNERS itself: M2
+/packages/shared-types/                        @whiteghost-cmd @amineakremi07 @imen185 @chihebbhy
+/packages/shared-types/src/remediation.ts      @chihebbhy @whiteghost-cmd
+/services/api/src/routes/                      @amineakremi07 @whiteghost-cmd
+/infra/db/migrations/                          @amineakremi07 @whiteghost-cmd
+/docs/SECURITY.md                              @whiteghost-cmd @amineakremi07 @imen185 @chihebbhy
+/docs/ARCHITECTURE.md                          @whiteghost-cmd @amineakremi07
+/.github/CODEOWNERS                            @whiteghost-cmd
