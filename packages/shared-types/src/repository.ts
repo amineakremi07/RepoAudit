@@ -31,6 +31,20 @@ export const RepoFullNameSchema = z
   .max(255)
   .regex(/^[\w.-]+(\/[\w.-]+)+$/, "expected owner/name");
 
+/** Request body for POST /repositories. */
+export const CreateRepositoryRequestSchema = z
+  .object({
+    provider: GitProviderSchema,
+    fullName: RepoFullNameSchema,
+    cloneUrl: CloneUrlSchema,
+    defaultBranch: z.string().min(1).max(255).default("main"),
+  })
+  .refine((v) => isAllowedCloneHost(v.provider, v.cloneUrl), {
+    message: "Clone URL host must match the selected Git provider",
+    path: ["cloneUrl"],
+  });
+export type CreateRepositoryRequest = z.infer<typeof CreateRepositoryRequestSchema>;
+
 /** A Git repository registered in RepoAudit. */
 export const RepositorySchema = z.object({
   id: z.uuid(),
