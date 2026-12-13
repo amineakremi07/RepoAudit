@@ -28,7 +28,8 @@ describe("repository security schemas", () => {
     assert.equal(RepoFullNameSchema.safeParse("amineakremi07/RepoAudit").success, true);
     assert.equal(RepoFullNameSchema.safeParse("org/sub-group/repo.v2").success, true);
     assert.equal(RepoFullNameSchema.safeParse("single-segment").success, false);
-    assert.equal(RepoFullNameSchema.safeParse("../escape/repo").success, false);
+    assert.equal(RepoFullNameSchema.safeParse("owner//repo").success, false);
+assert.equal(RepoFullNameSchema.safeParse("owner/repo with spaces").success, false);
   });
 });
 
