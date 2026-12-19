@@ -14,6 +14,19 @@ export interface AdvisorySource {
   readonly name: string;
   findVulnerabilities(deps: DeclaredDependency[]): Promise<AdvisoryMatch[]>;
 }
+/** OSV.dev accepts at most 1000 queries per /querybatch call. */
+export const MAX_BATCH_SIZE = 1000;
+const REQUEST_TIMEOUT_MS = 30_000;
+
+/** Thrown on HTTP errors (5xx, 429...), network failures and timeouts. */
+export class OsvRequestError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+    this.name = "OsvRequestError";
+  }
+}
+
+type OsvBatchResponse = { results?: Array<{ vulns?: Array<{ id: string }> }> };
 
 const OSV_ECOSYSTEM: Partial<Record<Ecosystem, string>> = {
   npm: "npm",
@@ -35,27 +48,48 @@ const OSV_ECOSYSTEM: Partial<Record<Ecosystem, string>> = {
 export class OsvAdvisorySource implements AdvisorySource {
   readonly name = "osv";
 
-  constructor(private readonly baseUrl: string, private readonly fetchImpl: typeof fetch = fetch) {}
+  constructor(
+    private readonly baseUrl: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+    private readonly timeoutMs: number = REQUEST_TIMEOUT_MS,
+  ) {}
 
   async findVulnerabilities(deps: DeclaredDependency[]): Promise<AdvisoryMatch[]> {
     const queryable = deps.filter((d) => OSV_ECOSYSTEM[d.ecosystem]);
     const matches: AdvisoryMatch[] = [];
-    for (let i = 0; i < queryable.length; i += 500) {
-      const chunk = queryable.slice(i, i + 500);
-      const res = await this.fetchImpl(`${this.baseUrl}/querybatch`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          queries: chunk.map((d) => ({ package: { name: d.name, ecosystem: OSV_ECOSYSTEM[d.ecosystem] }, version: d.version })),
-        }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!res.ok) throw new Error(`OSV querybatch failed: HTTP ${res.status}`);
-      const body = (await res.json()) as { results?: Array<{ vulns?: Array<{ id: string }> }> };
+    for (let i = 0; i < queryable.length; i += MAX_BATCH_SIZE) {
+      const chunk = queryable.slice(i, i + MAX_BATCH_SIZE);
+      const body = await this.postBatch(chunk);
       body.results?.forEach((r, idx) => {
         for (const v of r.vulns ?? []) matches.push({ dependency: chunk[idx]!, advisoryId: v.id });
       });
     }
     return matches;
+  }
+
+  private async postBatch(chunk: DeclaredDependency[]): Promise<OsvBatchResponse> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/querybatch`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        // Data minimization: ONLY ecosystem + name + version leave the host.
+        body: JSON.stringify({
+          queries: chunk.map((d) => ({ package: { name: d.name, ecosystem: OSV_ECOSYSTEM[d.ecosystem] }, version: d.version })),
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new OsvRequestError(`OSV querybatch failed: HTTP ${res.status}`, res.status);
+      return (await res.json()) as OsvBatchResponse;
+    } catch (err) {
+      if (err instanceof OsvRequestError) throw err;
+      if (controller.signal.aborted) {
+        throw new OsvRequestError(`OSV querybatch timed out after ${this.timeoutMs} ms`);
+      }
+      throw new OsvRequestError(`OSV querybatch network error: ${(err as Error).message}`);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
