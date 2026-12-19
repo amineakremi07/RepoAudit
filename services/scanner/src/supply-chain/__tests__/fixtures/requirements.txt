@@ -1,0 +1,5 @@
+requests==2.31.0
+Flask==3.0.0
+# ceci est un commentaire
+numpy>=1.26.0
+django[argon2]==4.2.7  # avec extras

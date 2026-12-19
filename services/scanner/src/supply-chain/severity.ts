@@ -16,4 +16,21 @@ export function fromCvss(score: number | undefined): Severity {
   return "info";
 }
 
-/** Sprint 2 TODO (Supply Chain): contextual adjustments (e.g. dev-only dependency -> downgrade one level). */
+/** Context about a dependency, used by Sprint 2 modifiers (e.g. dev-only downgrade). */
+export interface SeverityContext {
+  devOnly?: boolean;
+}
+
+/**
+ * Extension hook for contextual risk adjustments.
+ * Sprint 1: no-op (returns the base severity unchanged).
+ * Sprint 2 TODO: dev-only dependency -> downgrade one level.
+ */
+export function adjustSeverity(base: Severity, _context: SeverityContext = {}): Severity {
+  return base;
+}
+
+/** CVSS score + context -> final severity. */
+export function scoreAdvisory(score: number | undefined, context: SeverityContext = {}): Severity {
+  return adjustSeverity(fromCvss(score), context);
+}
